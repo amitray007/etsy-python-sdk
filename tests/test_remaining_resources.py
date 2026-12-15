@@ -793,8 +793,7 @@ class TestListingOfferingResource:
         assert any("ListingOfferingResource is deprecated" in m for m in messages)
         assert any("get_listing_offering is deprecated" in m for m in messages)
         mock_session.make_request.assert_called_once_with(
-            f"/listings/{MOCK_LISTING_ID}/products/{MOCK_PRODUCT_ID}/offerings/{MOCK_OFFERING_ID}",
-            query_params={"legacy": None},
+            f"/listings/{MOCK_LISTING_ID}/products/{MOCK_PRODUCT_ID}/offerings/{MOCK_OFFERING_ID}"
         )
 
 

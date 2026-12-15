@@ -9,12 +9,14 @@ from unittest.mock import MagicMock
 import pytest
 
 from etsy_python.v3.resources.Listing import ListingResource
+from etsy_python.v3.resources.ListingOffering import ListingOfferingResource
 from etsy_python.v3.resources.ListingProduct import ListingProductResource
 from etsy_python.v3.resources.Receipt import ReceiptResource
 from etsy_python.v3.resources.ReceiptTransactions import ReceiptTransactionsResource
 from etsy_python.v3.resources.Response import Response
 from tests.conftest import (
     MOCK_LISTING_ID,
+    MOCK_OFFERING_ID,
     MOCK_PRODUCT_ID,
     MOCK_RECEIPT_ID,
     MOCK_RETURN_POLICY_ID,
@@ -70,5 +72,41 @@ def test_no_warning_when_legacy_omitted(
     with warnings.catch_warnings():
         warnings.simplefilter("error", DeprecationWarning)
         getattr(resource, method_name)(*args)
+
+    assert "legacy" not in sent_query_params(mock_session)
+
+
+@pytest.mark.parametrize(
+    "resource_cls,alias_name,operation_id,args",
+    [
+        (ListingResource, "get_listings_by_listings_ids", "getListingsByListingIds", ([111],)),
+        (ReceiptTransactionsResource, "get_shop_receipt_transaction_by_shop", "getShopReceiptTransactionsByShop", (MOCK_SHOP_ID,)),
+    ],
+)
+def test_alias_legacy_warning_points_at_caller(
+    mock_session, resource_cls, alias_name, operation_id, args
+):
+    mock_session.make_request.return_value = Response(200, {})
+    resource = resource_cls(session=mock_session)
+
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        getattr(resource, alias_name)(*args, legacy=True)
+
+    legacy_warnings = [w for w in record if f"from {operation_id} by Etsy" in str(w.message)]
+    assert len(legacy_warnings) == 1
+    assert legacy_warnings[0].filename == __file__
+    assert "legacy" not in sent_query_params(mock_session)
+
+
+def test_removed_get_listing_offering_drops_legacy(mock_session):
+    mock_session.make_request.return_value = Response(200, {})
+    with pytest.warns(DeprecationWarning):
+        resource = ListingOfferingResource(session=mock_session)
+
+    with pytest.warns(DeprecationWarning, match=r"from getListingOffering by Etsy"):
+        resource.get_listing_offering(
+            MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID, legacy=False
+        )
 
     assert "legacy" not in sent_query_params(mock_session)

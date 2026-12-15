@@ -57,4 +57,6 @@ class ReceiptTransactionsResource:
             DeprecationWarning,
             stacklevel=2,
         )
-        return self.get_shop_receipt_transactions_by_shop(shop_id, limit, offset, legacy)
+        if legacy is not None:
+            warn_removed_legacy_param("getShopReceiptTransactionsByShop")
+        return self.get_shop_receipt_transactions_by_shop(shop_id, limit, offset)
