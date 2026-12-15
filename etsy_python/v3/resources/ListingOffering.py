@@ -28,9 +28,9 @@ class ListingOfferingResource:
         """Deprecated: Etsy removed getListingOffering from the Open API v3 spec."""
         warnings.warn(
             "get_listing_offering is deprecated: Etsy removed getListingOffering "
-            "from the Open API v3 spec and answers 404. Read offerings from "
-            "get_listing_product or get_listing_inventory instead. It will be "
-            "removed in a future major version.",
+            "from the Open API v3 spec, so the request will likely fail. Read "
+            "offerings from get_listing_product or get_listing_inventory "
+            "instead. It will be removed in a future major version.",
             FutureWarning,
             stacklevel=2,
         )

@@ -173,7 +173,7 @@ class ListingResource:
             DeprecationWarning,
             stacklevel=2,
         )
-        join_ids("listing_ids", listing_ids)
+        join_ids("listing_ids", listing_ids)  # validate before the warning, as the canonical method does
         if legacy is not None:
             warn_removed_legacy_param("getListingsByListingIds")
         return self.get_listings_by_listing_ids(listing_ids, includes)
