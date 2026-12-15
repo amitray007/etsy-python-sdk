@@ -53,7 +53,7 @@ class TestCreateDraftListing:
         payload = MagicMock(spec=CreateDraftListingRequest)
 
         with pytest.warns(
-            DeprecationWarning, match=r"from createDraftListing by Etsy"
+            FutureWarning, match=r"from createDraftListing by Etsy"
         ):
             resource.create_draft_listing(MOCK_SHOP_ID, payload, legacy=legacy_value)
 
@@ -89,7 +89,7 @@ class TestRemovedLegacyParamOnGets:
         # `legacy=False` must warn too: any explicit value is a removed param.
         # Anchor the match — a bare op id substring-matches sibling ops
         # (e.g. "getListing" is a prefix of "getListingsByShop").
-        with pytest.warns(DeprecationWarning, match=rf"from {operation_id} by Etsy"):
+        with pytest.warns(FutureWarning, match=rf"from {operation_id} by Etsy"):
             getattr(resource, method_name)(*args, legacy=legacy_value)
 
         qp = mock_session.make_request.call_args[1]["query_params"]
@@ -111,7 +111,7 @@ class TestRemovedLegacyParamOnGets:
         resource = ListingResource(session=mock_session)
 
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error")
             getattr(resource, method_name)(*args)
 
         qp = mock_session.make_request.call_args[1]["query_params"]
@@ -356,7 +356,7 @@ class TestGetListingsByListingsIds:
         resource = ListingResource(session=mock_session)
 
         with pytest.warns(
-            DeprecationWarning, match=r"from getListingsByListingIds by Etsy"
+            FutureWarning, match=r"from getListingsByListingIds by Etsy"
         ):
             resource.get_listings_by_listings_ids([111], legacy=True)
 
@@ -509,7 +509,7 @@ class TestUpdateListing:
 
         # `updateListing` is itself a prefix of `updateListingInventory`, so
         # anchor with the trailing " by Etsy" to pin the exact operation.
-        with pytest.warns(DeprecationWarning, match=r"from updateListing by Etsy"):
+        with pytest.warns(FutureWarning, match=r"from updateListing by Etsy"):
             resource.update_listing(
                 MOCK_SHOP_ID, MOCK_LISTING_ID, payload, legacy=legacy_value
             )

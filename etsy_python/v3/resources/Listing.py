@@ -148,8 +148,6 @@ class ListingResource:
         buyer_country: Optional[str] = None,
         currency: Optional[str] = None,
     ) -> Union[Response, RequestException]:
-        if legacy is not None:
-            warn_removed_legacy_param("getListingsByListingIds")
         endpoint = "/listings/batch"
         query_params: Dict[str, Any] = {
             "listing_ids": join_ids("listing_ids", listing_ids),
@@ -159,6 +157,8 @@ class ListingResource:
             "buyer_country": buyer_country,
             "currency": currency,
         }
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByListingIds")
         return self.session.make_request(endpoint, query_params=query_params)
 
     def get_listings_by_listings_ids(
@@ -173,9 +173,10 @@ class ListingResource:
             DeprecationWarning,
             stacklevel=2,
         )
+        response = self.get_listings_by_listing_ids(listing_ids, includes)
         if legacy is not None:
             warn_removed_legacy_param("getListingsByListingIds")
-        return self.get_listings_by_listing_ids(listing_ids, includes)
+        return response
 
     def get_listings_inventory_by_listing_ids(
         self, listing_ids: List[int]
@@ -280,8 +281,6 @@ class ListingResource:
         Raises ``ValueError`` if ``shop_section_ids`` is empty and
         ``TypeError`` if it is a string, before any request is sent.
         """
-        if legacy is not None:
-            warn_removed_legacy_param("getListingsByShopSectionId")
         endpoint = f"/shops/{shop_id}/shop-sections/listings"
         query_params: Dict[str, Any] = {
             "shop_section_ids": join_ids("shop_section_ids", shop_section_ids),
@@ -290,6 +289,8 @@ class ListingResource:
             "sort_on": sort_on.value,
             "sort_order": sort_order.value,
         }
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByShopSectionId")
         return self.session.make_request(endpoint, query_params=query_params)
 
     def get_listing_personalization(

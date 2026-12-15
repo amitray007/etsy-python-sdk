@@ -221,7 +221,7 @@ class TestListingInventoryResource:
         payload = MagicMock(spec=UpdateListingInventoryRequest)
 
         with pytest.warns(
-            DeprecationWarning, match=r"from updateListingInventory by Etsy"
+            FutureWarning, match=r"from updateListingInventory by Etsy"
         ):
             resource.update_listing_inventory(
                 MOCK_LISTING_ID, payload, legacy=legacy_value
@@ -240,7 +240,7 @@ class TestListingInventoryResource:
         resource = ListingInventoryResource(session=mock_session)
 
         with pytest.warns(
-            DeprecationWarning, match=r"from getListingInventory by Etsy"
+            FutureWarning, match=r"from getListingInventory by Etsy"
         ):
             resource.get_listing_inventory(MOCK_LISTING_ID, legacy=legacy_value)
 
@@ -274,7 +274,7 @@ class TestListingVideoResource:
         resource = ListingVideoResource(session=mock_session)
         payload = MagicMock(spec=UpdateListingVideoRequest)
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error")
             resource.upload_listing_video(MOCK_SHOP_ID, MOCK_LISTING_ID, payload)
         mock_session.make_request.assert_called_once_with(
             f"/shops/{MOCK_SHOP_ID}/listings/{MOCK_LISTING_ID}/videos",
@@ -292,7 +292,7 @@ class TestListingVideoResource:
         resource = ListingVideoResource(session=mock_session)
         payload = MagicMock(spec=UpdateListingVideoRequest)
         with pytest.warns(
-            DeprecationWarning, match=r"from uploadListingVideo by Etsy"
+            FutureWarning, match=r"from uploadListingVideo by Etsy"
         ):
             resource.upload_listing_video(
                 MOCK_SHOP_ID, MOCK_LISTING_ID, payload, is_multi_video=multi_value
@@ -660,7 +660,7 @@ class TestReceiptTransactionsResource:
         )
         resource = ReceiptTransactionsResource(session=mock_session)
         with pytest.warns(
-            DeprecationWarning, match=r"from getShopReceiptTransactionsByShop by Etsy"
+            FutureWarning, match=r"from getShopReceiptTransactionsByShop by Etsy"
         ):
             resource.get_shop_receipt_transaction_by_shop(MOCK_SHOP_ID, legacy=True)
         qp = mock_session.make_request.call_args[1]["query_params"]

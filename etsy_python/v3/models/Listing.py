@@ -35,7 +35,7 @@ def _warn_if_personalization_used(
     personalization_instructions: Optional[str],
     stacklevel: int = 4,
 ) -> None:
-    """Emit DeprecationWarning when a removed personalization field is actively set.
+    """Emit FutureWarning when a removed personalization field is actively set.
 
     Falsy values (False, 0, empty string, None) match the API's documented
     defaults and were no-ops even before the fields were removed, so they do
@@ -54,7 +54,7 @@ def _warn_if_personalization_used(
     ]):
         warnings.warn(
             _PERSONALIZATION_DEPRECATION_MSG,
-            DeprecationWarning,
+            FutureWarning,
             stacklevel=stacklevel,
         )
 
@@ -67,7 +67,7 @@ _FEATURED_RANK_DEPRECATION_MSG = (
 
 
 def _warn_if_featured_rank_used(featured_rank: Optional[int]) -> None:
-    """Emit DeprecationWarning when the removed featured_rank field is set.
+    """Emit FutureWarning when the removed featured_rank field is set.
 
     ``0`` does not warn: it is the default a fetched listing reports, so
     callers that round-trip a listing into an update would otherwise warn on
@@ -77,7 +77,7 @@ def _warn_if_featured_rank_used(featured_rank: Optional[int]) -> None:
     """
     if featured_rank:
         warnings.warn(
-            _FEATURED_RANK_DEPRECATION_MSG, DeprecationWarning, stacklevel=3
+            _FEATURED_RANK_DEPRECATION_MSG, FutureWarning, stacklevel=3
         )
 
 

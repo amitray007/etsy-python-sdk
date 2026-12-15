@@ -50,13 +50,16 @@ def warn_removed_legacy_param(operation_id: str) -> None:
     Called whenever ``legacy`` is passed explicitly — including ``legacy=False``.
     That is deliberate: ``legacy=False`` previously sent ``?legacy=false`` on the
     wire, so silently dropping it is a request-shape change the caller should
-    know about, not just a no-op.
+    know about, not just a no-op. ``FutureWarning`` rather than
+    ``DeprecationWarning`` because Python hides the latter outside
+    ``__main__``, and a silently dropped request value must reach the
+    application developer.
     """
     warnings.warn(
         f"'legacy' was removed from {operation_id} by Etsy and is no longer "
         "sent (any explicit value, including False, is discarded); it will be "
         "dropped from this method in a future major version.",
-        DeprecationWarning,
+        FutureWarning,
         stacklevel=3,
     )
 

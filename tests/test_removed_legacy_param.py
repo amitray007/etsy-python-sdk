@@ -1,13 +1,14 @@
 """Etsy removed `legacy` from the last 13 operations that had it (2026-12 spec).
 
-Each method keeps the kwarg for backward compatibility, warns on any explicit
-value, and never forwards it.
+Each method keeps the kwarg for backward compatibility, emits a FutureWarning
+on any explicit value, and never forwards it.
 """
 import warnings
 from unittest.mock import MagicMock
 
 import pytest
 
+from etsy_python.v3.exceptions.RequestException import RequestException
 from etsy_python.v3.resources.Listing import ListingResource
 from etsy_python.v3.resources.ListingOffering import ListingOfferingResource
 from etsy_python.v3.resources.ListingProduct import ListingProductResource
@@ -56,7 +57,7 @@ def test_legacy_warns_and_is_not_sent(
     resource = resource_cls(session=mock_session)
 
     # Anchored: a bare op id can prefix a sibling (getShopReceipt / getShopReceipts).
-    with pytest.warns(DeprecationWarning, match=rf"from {operation_id} by Etsy"):
+    with pytest.warns(FutureWarning, match=rf"from {operation_id} by Etsy"):
         getattr(resource, method_name)(*args, legacy=legacy_value)
 
     assert "legacy" not in sent_query_params(mock_session)
@@ -70,7 +71,7 @@ def test_no_warning_when_legacy_omitted(
     resource = resource_cls(session=mock_session)
 
     with warnings.catch_warnings():
-        warnings.simplefilter("error", DeprecationWarning)
+        warnings.simplefilter("error")
         getattr(resource, method_name)(*args)
 
     assert "legacy" not in sent_query_params(mock_session)
@@ -104,9 +105,53 @@ def test_removed_get_listing_offering_drops_legacy(mock_session):
     with pytest.warns(DeprecationWarning):
         resource = ListingOfferingResource(session=mock_session)
 
-    with pytest.warns(DeprecationWarning, match=r"from getListingOffering by Etsy"):
+    with pytest.warns(FutureWarning, match=r"from getListingOffering by Etsy"):
         resource.get_listing_offering(
             MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID, legacy=False
         )
 
     assert "legacy" not in sent_query_params(mock_session)
+
+
+@pytest.mark.parametrize(
+    "method_name,args",
+    [
+        ("get_listings_by_listing_ids", ([],)),
+        ("get_listings_by_listings_ids", ([],)),
+        ("get_listings_by_shop_section_id", (MOCK_SHOP_ID, [])),
+    ],
+)
+def test_no_legacy_warning_when_id_validation_fails(mock_session, method_name, args):
+    resource = ListingResource(session=mock_session)
+
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        with pytest.raises(ValueError):
+            getattr(resource, method_name)(*args, legacy=True)
+
+    assert not [w for w in record if issubclass(w.category, FutureWarning)]
+    mock_session.make_request.assert_not_called()
+
+
+def test_get_listing_offering_404_explains_removal(mock_session):
+    mock_session.make_request.side_effect = RequestException(code=404, error="Not Found")
+    with pytest.warns(DeprecationWarning):
+        resource = ListingOfferingResource(session=mock_session)
+
+    with pytest.warns(DeprecationWarning), pytest.raises(RequestException) as exc_info:
+        resource.get_listing_offering(MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID)
+
+    assert exc_info.value.code == 404
+    assert "no longer exists" in exc_info.value.error_description
+
+
+def test_get_listing_offering_other_errors_pass_through(mock_session):
+    original = RequestException(code=500, error="Server Error")
+    mock_session.make_request.side_effect = original
+    with pytest.warns(DeprecationWarning):
+        resource = ListingOfferingResource(session=mock_session)
+
+    with pytest.warns(DeprecationWarning), pytest.raises(RequestException) as exc_info:
+        resource.get_listing_offering(MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID)
+
+    assert exc_info.value is original

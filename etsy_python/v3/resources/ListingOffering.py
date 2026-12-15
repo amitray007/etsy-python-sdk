@@ -36,4 +36,17 @@ class ListingOfferingResource:
         if legacy is not None:
             warn_removed_legacy_param("getListingOffering")
         endpoint = f"/listings/{listing_id}/products/{product_id}/offerings/{product_offering_id}"
-        return self.session.make_request(endpoint)
+        try:
+            return self.session.make_request(endpoint)
+        except RequestException as exc:
+            if exc.code != 404:
+                raise
+            raise RequestException(
+                code=exc.code,
+                error=exc.error,
+                error_description=(
+                    "getListingOffering no longer exists in the Etsy Open API v3; "
+                    "read offerings from get_listing_product or get_listing_inventory."
+                ),
+                rate_limits=exc.rate_limits,
+            ) from exc
