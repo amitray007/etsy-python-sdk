@@ -17,7 +17,7 @@ class ListingOfferingResource:
             "ListingOfferingResource is deprecated: Etsy removed its only "
             "endpoint, getListingOffering, from the Open API v3 spec. It will "
             "be removed in a future major version.",
-            DeprecationWarning,
+            FutureWarning,
             stacklevel=3,
         )
 
@@ -28,25 +28,13 @@ class ListingOfferingResource:
         """Deprecated: Etsy removed getListingOffering from the Open API v3 spec."""
         warnings.warn(
             "get_listing_offering is deprecated: Etsy removed getListingOffering "
-            "from the Open API v3 spec, so the request may fail. It will be "
+            "from the Open API v3 spec and answers 404. Read offerings from "
+            "get_listing_product or get_listing_inventory instead. It will be "
             "removed in a future major version.",
-            DeprecationWarning,
+            FutureWarning,
             stacklevel=2,
         )
         if legacy is not None:
             warn_removed_legacy_param("getListingOffering")
         endpoint = f"/listings/{listing_id}/products/{product_id}/offerings/{product_offering_id}"
-        try:
-            return self.session.make_request(endpoint)
-        except RequestException as exc:
-            if exc.code != 404:
-                raise
-            raise RequestException(
-                code=exc.code,
-                error=exc.error,
-                error_description=(
-                    "getListingOffering no longer exists in the Etsy Open API v3; "
-                    "read offerings from get_listing_product or get_listing_inventory."
-                ),
-                rate_limits=exc.rate_limits,
-            ) from exc
+        return self.session.make_request(endpoint)

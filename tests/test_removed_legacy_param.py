@@ -102,7 +102,7 @@ def test_alias_legacy_warning_points_at_caller(
 
 def test_removed_get_listing_offering_drops_legacy(mock_session):
     mock_session.make_request.return_value = Response(200, {})
-    with pytest.warns(DeprecationWarning):
+    with pytest.warns(FutureWarning, match=r"ListingOfferingResource is deprecated"):
         resource = ListingOfferingResource(session=mock_session)
 
     with pytest.warns(FutureWarning, match=r"from getListingOffering by Etsy"):
@@ -133,25 +133,11 @@ def test_no_legacy_warning_when_id_validation_fails(mock_session, method_name, a
     mock_session.make_request.assert_not_called()
 
 
-def test_get_listing_offering_404_explains_removal(mock_session):
-    mock_session.make_request.side_effect = RequestException(code=404, error="Not Found")
-    with pytest.warns(DeprecationWarning):
-        resource = ListingOfferingResource(session=mock_session)
 
-    with pytest.warns(DeprecationWarning), pytest.raises(RequestException) as exc_info:
-        resource.get_listing_offering(MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID)
+def test_alias_warns_before_a_failing_request(mock_session):
+    mock_session.make_request.side_effect = RequestException(code=500, error="Server Error")
+    resource = ListingResource(session=mock_session)
 
-    assert exc_info.value.code == 404
-    assert "no longer exists" in exc_info.value.error_description
-
-
-def test_get_listing_offering_other_errors_pass_through(mock_session):
-    original = RequestException(code=500, error="Server Error")
-    mock_session.make_request.side_effect = original
-    with pytest.warns(DeprecationWarning):
-        resource = ListingOfferingResource(session=mock_session)
-
-    with pytest.warns(DeprecationWarning), pytest.raises(RequestException) as exc_info:
-        resource.get_listing_offering(MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID)
-
-    assert exc_info.value is original
+    with pytest.warns(FutureWarning, match=r"from getListingsByListingIds by Etsy"):
+        with pytest.raises(RequestException):
+            resource.get_listings_by_listings_ids([111], legacy=True)

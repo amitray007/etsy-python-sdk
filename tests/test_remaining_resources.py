@@ -732,7 +732,7 @@ class TestUserAddressResource:
     def test_delete_user_address(self, mock_session):
         mock_session.make_request.return_value = Response(204, "OK")
         resource = UserAddressResource(session=mock_session)
-        with pytest.warns(DeprecationWarning, match=r"removed deleteUserAddress"):
+        with pytest.warns(FutureWarning, match=r"removed deleteUserAddress"):
             resource.delete_user_address(MOCK_USER_ADDRESS_ID)
         mock_session.make_request.assert_called_once_with(
             f"/user/addresses/{MOCK_USER_ADDRESS_ID}", method=Method.DELETE
@@ -784,7 +784,7 @@ class TestHolidayPreferencesResource:
 class TestListingOfferingResource:
     def test_get_listing_offering(self, mock_session):
         mock_session.make_request.return_value = Response(200, make_listing_offering())
-        with pytest.warns(DeprecationWarning) as record:
+        with pytest.warns(FutureWarning) as record:
             resource = ListingOfferingResource(session=mock_session)
             resource.get_listing_offering(
                 MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID

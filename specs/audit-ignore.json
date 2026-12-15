@@ -248,7 +248,7 @@
     {
       "type": "extra_method",
       "key": "UserAddressResource.delete_user_address",
-      "reason": "Etsy removed deleteUserAddress from the spec (2026-10). The method is kept so existing callers don't break, but it emits a DeprecationWarning because the request may fail. Remove the method (and this entry) in the next major version.",
+      "reason": "Etsy removed deleteUserAddress from the spec (2026-10). The method is kept so existing callers don't break, but it emits a FutureWarning because Etsy no longer serves it. Remove the method (and this entry) in the next major version.",
       "added": "2026-10-23"
     },
     {
@@ -319,7 +319,7 @@
     {
       "type": "extra_method",
       "key": "ListingOfferingResource.get_listing_offering",
-      "reason": "Etsy removed getListingOffering from the spec (2026-11). The method is kept so existing callers don't break, but it emits a DeprecationWarning because the request may fail. Remove the method, ListingOfferingResource, and this entry in the next major version.",
+      "reason": "Etsy removed getListingOffering from the spec (2026-11). The method is kept so existing callers don't break, but it emits a FutureWarning because Etsy no longer serves it. Remove the method, ListingOfferingResource, and this entry in the next major version.",
       "added": "2026-11-10"
     }
   ]

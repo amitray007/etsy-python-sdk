@@ -173,10 +173,10 @@ class ListingResource:
             DeprecationWarning,
             stacklevel=2,
         )
-        response = self.get_listings_by_listing_ids(listing_ids, includes)
+        join_ids("listing_ids", listing_ids)
         if legacy is not None:
             warn_removed_legacy_param("getListingsByListingIds")
-        return response
+        return self.get_listings_by_listing_ids(listing_ids, includes)
 
     def get_listings_inventory_by_listing_ids(
         self, listing_ids: List[int]
