@@ -50,7 +50,7 @@ class ListingVideoResource:
                 "and is no longer sent; to replace a video, remove it with "
                 "delete_listing_video first. The argument will be dropped from "
                 "this method in a future major version.",
-                DeprecationWarning,
+                FutureWarning,
                 stacklevel=2,
             )
         endpoint = f"/shops/{shop_id}/listings/{listing_id}/videos"

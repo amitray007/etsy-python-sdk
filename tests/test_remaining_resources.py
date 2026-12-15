@@ -221,7 +221,7 @@ class TestListingInventoryResource:
         payload = MagicMock(spec=UpdateListingInventoryRequest)
 
         with pytest.warns(
-            DeprecationWarning, match=r"from updateListingInventory by Etsy"
+            FutureWarning, match=r"from updateListingInventory by Etsy"
         ):
             resource.update_listing_inventory(
                 MOCK_LISTING_ID, payload, legacy=legacy_value
@@ -240,7 +240,7 @@ class TestListingInventoryResource:
         resource = ListingInventoryResource(session=mock_session)
 
         with pytest.warns(
-            DeprecationWarning, match=r"from getListingInventory by Etsy"
+            FutureWarning, match=r"from getListingInventory by Etsy"
         ):
             resource.get_listing_inventory(MOCK_LISTING_ID, legacy=legacy_value)
 
@@ -274,7 +274,7 @@ class TestListingVideoResource:
         resource = ListingVideoResource(session=mock_session)
         payload = MagicMock(spec=UpdateListingVideoRequest)
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error")
             resource.upload_listing_video(MOCK_SHOP_ID, MOCK_LISTING_ID, payload)
         mock_session.make_request.assert_called_once_with(
             f"/shops/{MOCK_SHOP_ID}/listings/{MOCK_LISTING_ID}/videos",
@@ -292,7 +292,7 @@ class TestListingVideoResource:
         resource = ListingVideoResource(session=mock_session)
         payload = MagicMock(spec=UpdateListingVideoRequest)
         with pytest.warns(
-            DeprecationWarning, match=r"from uploadListingVideo by Etsy"
+            FutureWarning, match=r"from uploadListingVideo by Etsy"
         ):
             resource.upload_listing_video(
                 MOCK_SHOP_ID, MOCK_LISTING_ID, payload, is_multi_video=multi_value
@@ -621,8 +621,7 @@ class TestReceiptTransactionsResource:
             MOCK_SHOP_ID, MOCK_RECEIPT_ID
         )
         mock_session.make_request.assert_called_once_with(
-            f"/shops/{MOCK_SHOP_ID}/receipts/{MOCK_RECEIPT_ID}/transactions",
-            query_params={"legacy": None},
+            f"/shops/{MOCK_SHOP_ID}/receipts/{MOCK_RECEIPT_ID}/transactions"
         )
 
     def test_get_shop_receipt_transaction(self, mock_session):
@@ -641,18 +640,7 @@ class TestReceiptTransactionsResource:
         resource.get_shop_receipt_transactions_by_shop(MOCK_SHOP_ID)
         mock_session.make_request.assert_called_once_with(
             f"/shops/{MOCK_SHOP_ID}/transactions",
-            query_params={"limit": 25, "offset": 0, "legacy": None},
-        )
-
-    def test_get_shop_receipt_transactions_by_shop_with_legacy(self, mock_session):
-        mock_session.make_request.return_value = Response(
-            200, make_collection(make_transaction)
-        )
-        resource = ReceiptTransactionsResource(session=mock_session)
-        resource.get_shop_receipt_transactions_by_shop(MOCK_SHOP_ID, legacy=True)
-        mock_session.make_request.assert_called_once_with(
-            f"/shops/{MOCK_SHOP_ID}/transactions",
-            query_params={"limit": 25, "offset": 0, "legacy": True},
+            query_params={"limit": 25, "offset": 0},
         )
 
     def test_get_shop_receipt_transaction_by_shop(self, mock_session):
@@ -664,14 +652,19 @@ class TestReceiptTransactionsResource:
         call_args = mock_session.make_request.call_args
         assert call_args[0][0] == f"/shops/{MOCK_SHOP_ID}/transactions"
 
-    def test_get_shop_receipt_transaction_by_shop_forwards_legacy(self, mock_session):
+    def test_get_shop_receipt_transaction_by_shop_legacy_warns_and_is_not_sent(
+        self, mock_session
+    ):
         mock_session.make_request.return_value = Response(
             200, make_collection(make_transaction)
         )
         resource = ReceiptTransactionsResource(session=mock_session)
-        resource.get_shop_receipt_transaction_by_shop(MOCK_SHOP_ID, legacy=True)
+        with pytest.warns(
+            FutureWarning, match=r"from getShopReceiptTransactionsByShop by Etsy"
+        ):
+            resource.get_shop_receipt_transaction_by_shop(MOCK_SHOP_ID, legacy=True)
         qp = mock_session.make_request.call_args[1]["query_params"]
-        assert qp["legacy"] is True
+        assert "legacy" not in qp
 
 
 # --- PaymentLedgerEntry ---
@@ -739,7 +732,7 @@ class TestUserAddressResource:
     def test_delete_user_address(self, mock_session):
         mock_session.make_request.return_value = Response(204, "OK")
         resource = UserAddressResource(session=mock_session)
-        with pytest.warns(DeprecationWarning, match=r"removed deleteUserAddress"):
+        with pytest.warns(FutureWarning, match=r"removed deleteUserAddress"):
             resource.delete_user_address(MOCK_USER_ADDRESS_ID)
         mock_session.make_request.assert_called_once_with(
             f"/user/addresses/{MOCK_USER_ADDRESS_ID}", method=Method.DELETE
@@ -791,7 +784,7 @@ class TestHolidayPreferencesResource:
 class TestListingOfferingResource:
     def test_get_listing_offering(self, mock_session):
         mock_session.make_request.return_value = Response(200, make_listing_offering())
-        with pytest.warns(DeprecationWarning) as record:
+        with pytest.warns(FutureWarning) as record:
             resource = ListingOfferingResource(session=mock_session)
             resource.get_listing_offering(
                 MOCK_LISTING_ID, MOCK_PRODUCT_ID, MOCK_OFFERING_ID
@@ -800,8 +793,7 @@ class TestListingOfferingResource:
         assert any("ListingOfferingResource is deprecated" in m for m in messages)
         assert any("get_listing_offering is deprecated" in m for m in messages)
         mock_session.make_request.assert_called_once_with(
-            f"/listings/{MOCK_LISTING_ID}/products/{MOCK_PRODUCT_ID}/offerings/{MOCK_OFFERING_ID}",
-            query_params={"legacy": None},
+            f"/listings/{MOCK_LISTING_ID}/products/{MOCK_PRODUCT_ID}/offerings/{MOCK_OFFERING_ID}"
         )
 
 
@@ -812,6 +804,5 @@ class TestListingProductResource:
         resource = ListingProductResource(session=mock_session)
         resource.get_listing_product(MOCK_LISTING_ID, MOCK_PRODUCT_ID)
         mock_session.make_request.assert_called_once_with(
-            f"/listings/{MOCK_LISTING_ID}/inventory/products/{MOCK_PRODUCT_ID}",
-            query_params={"legacy": None},
+            f"/listings/{MOCK_LISTING_ID}/inventory/products/{MOCK_PRODUCT_ID}"
         )

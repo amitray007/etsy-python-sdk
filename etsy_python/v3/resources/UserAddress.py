@@ -18,9 +18,9 @@ class UserAddressResource:
         """Deprecated: Etsy removed deleteUserAddress from the Open API v3 spec."""
         warnings.warn(
             "delete_user_address is deprecated: Etsy removed deleteUserAddress "
-            "from the Open API v3 spec, so the request may fail. It will be "
+            "from the Open API v3 spec, so the request will likely fail. It will be "
             "removed in a future major version.",
-            DeprecationWarning,
+            FutureWarning,
             stacklevel=2,
         )
         endpoint = f"/user/addresses/{user_address_id}"

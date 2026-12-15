@@ -1,7 +1,8 @@
 import warnings
 from dataclasses import dataclass
-from typing import Optional, Dict, Any, Union
+from typing import Optional, Union
 
+from etsy_python.v3.common.Utils import warn_removed_legacy_param
 from etsy_python.v3.exceptions.RequestException import RequestException
 from etsy_python.v3.resources.Session import EtsyClient
 from etsy_python.v3.resources.Response import Response
@@ -16,7 +17,7 @@ class ListingOfferingResource:
             "ListingOfferingResource is deprecated: Etsy removed its only "
             "endpoint, getListingOffering, from the Open API v3 spec. It will "
             "be removed in a future major version.",
-            DeprecationWarning,
+            FutureWarning,
             stacklevel=3,
         )
 
@@ -27,11 +28,13 @@ class ListingOfferingResource:
         """Deprecated: Etsy removed getListingOffering from the Open API v3 spec."""
         warnings.warn(
             "get_listing_offering is deprecated: Etsy removed getListingOffering "
-            "from the Open API v3 spec, so the request may fail. It will be "
-            "removed in a future major version.",
-            DeprecationWarning,
+            "from the Open API v3 spec, so the request will likely fail. Read "
+            "offerings from get_listing_product or get_listing_inventory "
+            "instead. It will be removed in a future major version.",
+            FutureWarning,
             stacklevel=2,
         )
+        if legacy is not None:
+            warn_removed_legacy_param("getListingOffering")
         endpoint = f"/listings/{listing_id}/products/{product_id}/offerings/{product_offering_id}"
-        query_params: Dict[str, Any] = {"legacy": legacy}
-        return self.session.make_request(endpoint, query_params=query_params)
+        return self.session.make_request(endpoint)

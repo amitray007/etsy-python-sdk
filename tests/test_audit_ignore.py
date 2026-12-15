@@ -694,15 +694,16 @@ class TestShippedIgnoreFile:
 
     def test_shipped_param_drift_ignores_are_value_scoped(self):
         # Every param_drift suppression must name its values explicitly, never
-        # "*", so future drift on those operations surfaces: the 8 listing-
-        # endpoint `legacy` entries plus uploadListingVideo's is_multi_video.
+        # "*", so future drift on those operations surfaces: the 21 `legacy`
+        # entries (8 from 2026-07, 13 from 2026-12) plus uploadListingVideo's
+        # is_multi_video.
         path = SCRIPTS_DIR.parent / "specs" / "audit-ignore.json"
         entries = [
             ig
             for ig in audit_sdk.load_ignores(path)
             if ig["type"] == "param_drift"
         ]
-        assert len(entries) == 9
+        assert len(entries) == 22
         for ig in entries:
             assert ig["direction"] == "extra"
             expected = (

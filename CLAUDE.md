@@ -146,6 +146,7 @@ Controlled by `ETSY_ENV` env var (default: `"PROD"`). Sets base URLs for OAuth (
 - Resource methods return `Union[Response, RequestException]` -- no try/catch in resource layer
 - Imports: stdlib -> third-party -> internal (absolute imports: `from etsy_python.v3...`)
 - All datetime comparisons use UTC timezone via `datetime.now(tz=timezone.utc)`
+- Warning categories: a renamed alias that still works emits `DeprecationWarning`. Anything Etsy no longer accepts (a removed parameter or body field the SDK drops, a removed endpoint) emits `FutureWarning`, because Python hides `DeprecationWarning` outside `__main__`. For a removed query parameter, keep the kwarg and call `warn_removed_legacy_param` (or a matching warning) after argument validation in the method body (such as `join_ids`); payload validation runs later, inside `make_request`.
 
 ## Adding a New API Endpoint
 

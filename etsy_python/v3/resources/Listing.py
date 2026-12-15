@@ -154,10 +154,11 @@ class ListingResource:
             "includes": ",".join(list(map(lambda inc: inc.value, includes)))
             if includes is not None
             else None,
-            "legacy": legacy,
             "buyer_country": buyer_country,
             "currency": currency,
         }
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByListingIds")
         return self.session.make_request(endpoint, query_params=query_params)
 
     def get_listings_by_listings_ids(
@@ -172,7 +173,10 @@ class ListingResource:
             DeprecationWarning,
             stacklevel=2,
         )
-        return self.get_listings_by_listing_ids(listing_ids, includes, legacy)
+        join_ids("listing_ids", listing_ids)  # validate before the warning, as the canonical method does
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByListingIds")
+        return self.get_listings_by_listing_ids(listing_ids, includes)
 
     def get_listings_inventory_by_listing_ids(
         self, listing_ids: List[int]
@@ -196,8 +200,10 @@ class ListingResource:
         self, shop_id: int, limit: int = 25, offset: int = 0,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("getFeaturedListingsByShop")
         endpoint = f"/shops/{shop_id}/listings/featured"
-        query_params: Dict[str, Any] = {"limit": limit, "offset": offset, "legacy": legacy}
+        query_params: Dict[str, Any] = {"limit": limit, "offset": offset}
         return self.session.make_request(endpoint, query_params=query_params)
 
     def delete_listing_property(
@@ -245,17 +251,20 @@ class ListingResource:
         self, shop_id: int, receipt_id: int, limit: int = 25, offset: int = 0,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByShopReceipt")
         endpoint = f"/shops/{shop_id}/receipts/{receipt_id}/listings"
-        query_params: Dict[str, Any] = {"limit": limit, "offset": offset, "legacy": legacy}
+        query_params: Dict[str, Any] = {"limit": limit, "offset": offset}
         return self.session.make_request(endpoint, query_params=query_params)
 
     def get_listings_by_shop_return_policy(
         self, shop_id: int, return_policy_id: int,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByShopReturnPolicy")
         endpoint = f"/shops/{shop_id}/policies/return/{return_policy_id}/listings"
-        query_params: Dict[str, Any] = {"legacy": legacy}
-        return self.session.make_request(endpoint, query_params=query_params)
+        return self.session.make_request(endpoint)
 
     def get_listings_by_shop_section_id(
         self,
@@ -279,8 +288,9 @@ class ListingResource:
             "offset": offset,
             "sort_on": sort_on.value,
             "sort_order": sort_order.value,
-            "legacy": legacy,
         }
+        if legacy is not None:
+            warn_removed_legacy_param("getListingsByShopSectionId")
         return self.session.make_request(endpoint, query_params=query_params)
 
     def get_listing_personalization(

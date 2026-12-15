@@ -2822,16 +2822,6 @@
               "format": "int64",
               "minimum": 1
             }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter is needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter is needed to enable new parameters and response values related to processing profiles."
-            }
           }
         ],
         "responses": {
@@ -2953,16 +2943,6 @@
             }
           },
           {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter is needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter is needed to enable new parameters and response values related to processing profiles."
-            }
-          },
-          {
             "name": "currency",
             "in": "query",
             "description": "The ISO 4217 alphabetic currency code (e.g., EUR, MXN) for price conversion. If provided, the listing price will be converted to this currency.",
@@ -3075,16 +3055,6 @@
               "format": "int64",
               "minimum": 0,
               "default": 0
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter is needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter is needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -4087,16 +4057,6 @@
               "format": "int64",
               "minimum": 0,
               "default": 0
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -6238,16 +6198,6 @@
               "format": "int64",
               "minimum": 1
             }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
-            }
           }
         ],
         "responses": {
@@ -6350,16 +6300,6 @@
               "description": "The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction.",
               "format": "int64",
               "minimum": 1
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -6633,16 +6573,6 @@
               "description": "When `true`, the endpoint will only return the canceled receipts. When `false`, the endpoint will only return non-canceled receipts.",
               "nullable": true
             }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
-            }
           }
         ],
         "responses": {
@@ -6775,16 +6705,6 @@
               "minimum": 0,
               "default": 0
             }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter is needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter is needed to enable new parameters and response values related to processing profiles."
-            }
           }
         ],
         "responses": {
@@ -6889,16 +6809,6 @@
               "description": "The receipt to submit tracking for.",
               "format": "int64",
               "minimum": 1
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -7161,16 +7071,6 @@
               "description": "The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction.",
               "format": "int64",
               "minimum": 1
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -9462,16 +9362,6 @@
               "format": "int64",
               "minimum": 1
             }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter is needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter is needed to enable new parameters and response values related to processing profiles."
-            }
           }
         ],
         "responses": {
@@ -10757,16 +10647,6 @@
                 "down"
               ],
               "default": "desc"
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter is needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter is needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -12819,16 +12699,6 @@
               "format": "int64",
               "minimum": 0,
               "default": 0
-            }
-          },
-          {
-            "name": "legacy",
-            "in": "query",
-            "description": "This parameter needed to enable new parameters and response values related to processing profiles.",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "This parameter needed to enable new parameters and response values related to processing profiles."
             }
           }
         ],
@@ -15867,12 +15737,13 @@
             }
           },
           "listing": {
-            "description": "An enumerated string that attaches a valid association. Default value is null.",
+            "description": "The listing, returned when `includes` is \"Listing\". Null when `includes` is not sent.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ShopListing"
               }
-            ]
+            ],
+            "nullable": true
           }
         }
       },

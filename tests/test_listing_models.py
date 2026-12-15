@@ -187,7 +187,7 @@ class TestPersonalizationDeprecationWarnings:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             CreateDraftListingRequest(**self._make_create_kwargs())
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 0
 
     def test_create_warns_with_personalization_is_required(self):
@@ -197,7 +197,7 @@ class TestPersonalizationDeprecationWarnings:
                 **self._make_create_kwargs(),
                 personalization_is_required=True,
             )
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 1
             assert "no longer sent" in str(deprecation_warnings[0].message)
             assert "personalization-migration" in str(deprecation_warnings[0].message)
@@ -206,14 +206,14 @@ class TestPersonalizationDeprecationWarnings:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             UpdateListingRequest(title="Updated")
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 0
 
     def test_update_warns_with_personalization_instructions(self):
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             UpdateListingRequest(personalization_instructions="Enter name")
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 1
             assert "update_listing_personalization" in str(deprecation_warnings[0].message)
 
@@ -224,7 +224,7 @@ class TestPersonalizationDeprecationWarnings:
                 **self._make_create_kwargs(),
                 is_personalizable=True,
             )
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 1
             assert "is_personalizable" in str(deprecation_warnings[0].message)
             assert "personalization-migration" in str(deprecation_warnings[0].message)
@@ -233,7 +233,7 @@ class TestPersonalizationDeprecationWarnings:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             UpdateListingRequest(is_personalizable=True)
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 1
             assert "is_personalizable" in str(deprecation_warnings[0].message)
 
@@ -247,7 +247,7 @@ class TestPersonalizationDeprecationWarnings:
                 is_personalizable=False,
                 personalization_is_required=False,
             )
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 0
 
     def test_update_no_warning_with_falsy_personalization_values(self):
@@ -259,12 +259,12 @@ class TestPersonalizationDeprecationWarnings:
                 personalization_char_count_max=0,
                 personalization_instructions="",
             )
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 0
 
     def test_create_warns_once_with_multiple_personalization_fields(self):
         # Setting several deprecated fields together must produce exactly one
-        # DeprecationWarning, not one per field.
+        # FutureWarning, not one per field.
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             CreateDraftListingRequest(
@@ -274,7 +274,7 @@ class TestPersonalizationDeprecationWarnings:
                 personalization_char_count_max=256,
                 personalization_instructions="Enter name",
             )
-            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
+            deprecation_warnings = [x for x in w if issubclass(x.category, FutureWarning)]
             assert len(deprecation_warnings) == 1
             assert "is_personalizable" in str(deprecation_warnings[0].message)
 
@@ -361,7 +361,7 @@ class TestPersonalizationFieldsNotSerialized:
             req.personalization_char_count_max = 256
             req.personalization_instructions = "Enter name"
             deprecation_warnings = [
-                x for x in w if issubclass(x.category, DeprecationWarning)
+                x for x in w if issubclass(x.category, FutureWarning)
             ]
         assert len(deprecation_warnings) == 4
         assert req.is_personalizable is True
@@ -386,7 +386,7 @@ class TestPersonalizationFieldsNotSerialized:
             req.is_personalizable = False
             req.personalization_char_count_max = 0
             deprecation_warnings = [
-                x for x in w if issubclass(x.category, DeprecationWarning)
+                x for x in w if issubclass(x.category, FutureWarning)
             ]
         assert len(deprecation_warnings) == 0
         assert req.is_personalizable is False
@@ -406,11 +406,11 @@ class TestFeaturedRankRemoved:
 
     def test_no_warning_without_featured_rank(self):
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error")
             UpdateListingRequest(title="Updated")
 
     def test_constructor_warns_and_omits_featured_rank(self):
-        with pytest.warns(DeprecationWarning, match=r"featured_rank was removed"):
+        with pytest.warns(FutureWarning, match=r"featured_rank was removed"):
             req = UpdateListingRequest(title="Updated", featured_rank=1)
         payload = req.get_dict()
         assert "featured_rank" not in payload
@@ -421,14 +421,14 @@ class TestFeaturedRankRemoved:
         # 0 is the default a fetched listing reports; round-tripping it must
         # not warn, and it is still never sent.
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error")
             req = UpdateListingRequest(title="Updated", featured_rank=0)
         assert "featured_rank" not in req.get_dict()
         assert req.featured_rank == 0
 
     def test_setter_warns_and_omits_featured_rank(self):
         req = UpdateListingRequest(title="Updated")
-        with pytest.warns(DeprecationWarning, match=r"featured_rank was removed"):
+        with pytest.warns(FutureWarning, match=r"featured_rank was removed"):
             req.featured_rank = 2
         assert req.featured_rank == 2
         assert "featured_rank" not in req.get_dict()
@@ -689,7 +689,7 @@ class TestGPSROperatorIdPairing:
         assert result == {"type": None}
 
     def test_clear_error_names_the_field_without_underscore(self):
-        with pytest.warns(DeprecationWarning, match="featured_rank"):
+        with pytest.warns(FutureWarning, match="featured_rank"):
             with pytest.raises(ValueError, match=r"fields: featured_rank$"):
                 UpdateListingRequest(featured_rank=CLEAR)
 

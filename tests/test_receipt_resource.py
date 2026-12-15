@@ -22,8 +22,7 @@ class TestGetShopReceipt:
 
         assert result.code == 200
         mock_session.make_request.assert_called_once_with(
-            f"/shops/{MOCK_SHOP_ID}/receipts/{MOCK_RECEIPT_ID}",
-            query_params={"legacy": None},
+            f"/shops/{MOCK_SHOP_ID}/receipts/{MOCK_RECEIPT_ID}"
         )
 
 
@@ -40,7 +39,6 @@ class TestUpdateShopReceipt:
             f"/shops/{MOCK_SHOP_ID}/receipts/{MOCK_RECEIPT_ID}",
             method=Method.PUT,
             payload=payload,
-            query_params={"legacy": None},
         )
 
 
@@ -96,5 +94,4 @@ class TestCreateReceiptShipment:
             f"/shops/{MOCK_SHOP_ID}/receipts/{MOCK_RECEIPT_ID}/tracking",
             method=Method.POST,
             payload=payload,
-            query_params={"legacy": None},
         )
