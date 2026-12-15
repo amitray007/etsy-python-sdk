@@ -41,10 +41,11 @@ def is_null_value(value: Any) -> bool:
 def warn_removed_legacy_param(operation_id: str) -> None:
     """Warn that `legacy` was removed from an operation and is no longer sent.
 
-    Etsy dropped the `legacy` query parameter from the listing endpoints without
-    a deprecation period. The keyword argument is kept so existing callers don't
-    break, but the value is not forwarded. Note `legacy` is still valid on other
-    operations (receipts, transactions, getListingsByListingIds), which keep it.
+    Etsy dropped the `legacy` query parameter from every operation without a
+    deprecation period: the listing endpoints in the 2026-07-27 spec, then the
+    receipt, transaction, and remaining listing endpoints in the 2026-12 spec.
+    The keyword argument is kept so existing callers don't break, but the value
+    is not forwarded.
 
     Called whenever ``legacy`` is passed explicitly — including ``legacy=False``.
     That is deliberate: ``legacy=False`` previously sent ``?legacy=false`` on the

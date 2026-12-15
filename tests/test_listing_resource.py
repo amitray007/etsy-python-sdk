@@ -308,28 +308,6 @@ class TestGetListingsByListingIds:
         qp = mock_session.make_request.call_args[1]["query_params"]
         assert qp["listing_ids"] == "111,222,333"
 
-    def test_legacy_param_passed(self, mock_session):
-        mock_session.make_request.return_value = Response(
-            200, make_shop_listing_collection()
-        )
-        resource = ListingResource(session=mock_session)
-
-        resource.get_listings_by_listing_ids([111], legacy=True)
-
-        qp = mock_session.make_request.call_args[1]["query_params"]
-        assert qp["legacy"] is True
-
-    def test_legacy_defaults_to_none(self, mock_session):
-        mock_session.make_request.return_value = Response(
-            200, make_shop_listing_collection()
-        )
-        resource = ListingResource(session=mock_session)
-
-        resource.get_listings_by_listing_ids([111])
-
-        qp = mock_session.make_request.call_args[1]["query_params"]
-        assert qp["legacy"] is None
-
     def test_with_buyer_country_and_currency(self, mock_session):
         mock_session.make_request.return_value = Response(
             200, make_shop_listing_collection()
@@ -369,16 +347,21 @@ class TestGetListingsByListingsIds:
         qp = mock_session.make_request.call_args[1]["query_params"]
         assert qp["listing_ids"] == "111,222,333"
 
-    def test_legacy_forwarded_through_deprecated_alias(self, mock_session):
+    def test_legacy_through_deprecated_alias_warns_and_is_not_sent(
+        self, mock_session
+    ):
         mock_session.make_request.return_value = Response(
             200, make_shop_listing_collection()
         )
         resource = ListingResource(session=mock_session)
 
-        resource.get_listings_by_listings_ids([111], legacy=True)
+        with pytest.warns(
+            DeprecationWarning, match=r"from getListingsByListingIds by Etsy"
+        ):
+            resource.get_listings_by_listings_ids([111], legacy=True)
 
         qp = mock_session.make_request.call_args[1]["query_params"]
-        assert qp["legacy"] is True
+        assert "legacy" not in qp
 
 
 class TestGetListingsInventoryByListingIds:
@@ -564,8 +547,7 @@ class TestGetListingsByShopReturnPolicy:
 
         assert result.code == 200
         mock_session.make_request.assert_called_once_with(
-            f"/shops/{MOCK_SHOP_ID}/policies/return/{MOCK_RETURN_POLICY_ID}/listings",
-            query_params={"legacy": None},
+            f"/shops/{MOCK_SHOP_ID}/policies/return/{MOCK_RETURN_POLICY_ID}/listings"
         )
 
 

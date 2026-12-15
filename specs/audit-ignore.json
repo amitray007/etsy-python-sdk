@@ -8,7 +8,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -18,7 +18,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -28,7 +28,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -38,7 +38,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -48,7 +48,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -58,7 +58,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -68,7 +68,7 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
     },
     {
@@ -78,8 +78,138 @@
       "values": [
         "legacy"
       ],
-      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; it remains valid on 14 other operations. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "reason": "Etsy removed the 'legacy' query param from the 8 listing endpoints (2026-07-27 spec) with no deprecation period; Etsy later removed it from every remaining operation (2026-12 spec). The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
       "added": "2026-07-30"
+    },
+    {
+      "type": "param_drift",
+      "key": "createReceiptShipment",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getFeaturedListingsByShop",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getListingProduct",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getListingsByListingIds",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getListingsByShopReceipt",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getListingsByShopReturnPolicy",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getListingsByShopSectionId",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getShopReceipt",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getShopReceiptTransactionsByListing",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getShopReceiptTransactionsByReceipt",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getShopReceiptTransactionsByShop",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "getShopReceipts",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
+    },
+    {
+      "type": "param_drift",
+      "key": "updateShopReceipt",
+      "direction": "extra",
+      "values": [
+        "legacy"
+      ],
+      "reason": "Etsy removed the 'legacy' query param from the 13 operations that still had it (2026-12 spec), so the spec no longer defines it anywhere. The kwarg is retained so existing callers don't break, but it warns via warn_removed_legacy_param and is no longer sent. Remove the kwarg (and this entry) in the next major version.",
+      "added": "2026-12-15"
     },
     {
       "type": "param_drift",

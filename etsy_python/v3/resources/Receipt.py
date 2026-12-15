@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional, Union, Dict, Any
 
+from etsy_python.v3.common.Utils import warn_removed_legacy_param
 from etsy_python.v3.enums.ShopReceipt import SortOn, SortOrder
 from etsy_python.v3.exceptions.RequestException import RequestException
 from etsy_python.v3.models.Receipt import CreateReceiptShipmentRequest, UpdateShopReceiptRequest
@@ -17,9 +18,10 @@ class ReceiptResource:
         self, shop_id: int, receipt_id: int,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("getShopReceipt")
         endpoint = f"/shops/{shop_id}/receipts/{receipt_id}"
-        query_params: Dict[str, Any] = {"legacy": legacy}
-        return self.session.make_request(endpoint, query_params=query_params)
+        return self.session.make_request(endpoint)
 
     def update_shop_receipt(
         self,
@@ -28,10 +30,11 @@ class ReceiptResource:
         shop_receipt_request: UpdateShopReceiptRequest,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("updateShopReceipt")
         endpoint = f"/shops/{shop_id}/receipts/{receipt_id}"
         return self.session.make_request(
             endpoint, method=Method.PUT, payload=shop_receipt_request,
-            query_params={"legacy": legacy},
         )
 
     def get_shop_receipts(
@@ -51,6 +54,8 @@ class ReceiptResource:
         was_canceled: Optional[bool] = None,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("getShopReceipts")
         endpoint = f"/shops/{shop_id}/receipts"
         query_params: Dict[str, Any] = {
             "max_created": max_created,
@@ -65,7 +70,6 @@ class ReceiptResource:
             "was_shipped": was_shipped,
             "was_delivered": was_delivered,
             "was_canceled": was_canceled,
-            "legacy": legacy,
         }
         return self.session.make_request(endpoint, query_params=query_params)
 
@@ -76,8 +80,9 @@ class ReceiptResource:
         receipt_shipment_request: CreateReceiptShipmentRequest,
         legacy: Optional[bool] = None,
     ) -> Union[Response, RequestException]:
+        if legacy is not None:
+            warn_removed_legacy_param("createReceiptShipment")
         endpoint = f"/shops/{shop_id}/receipts/{receipt_id}/tracking"
         return self.session.make_request(
             endpoint, method=Method.POST, payload=receipt_shipment_request,
-            query_params={"legacy": legacy},
         )
