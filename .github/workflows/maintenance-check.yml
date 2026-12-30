@@ -51,12 +51,7 @@ jobs:
         run: python scripts/diff_spec.py
 
       - name: Run SDK audit
-        run: |
-          # Ensure baseline exists for audit
-          if [ ! -f specs/baseline.json ]; then
-            cp specs/latest.json specs/baseline.json
-          fi
-          python scripts/audit_sdk.py
+        run: python scripts/audit_sdk.py --spec specs/latest.json
 
       - name: Upload diff report
         if: steps.fetch.outputs.changes == 'true'
