@@ -560,7 +560,7 @@ class TestClientId:
 
 
 class TestRevokeToken:
-    def test_posts_form_body_without_authorization(self, real_etsy_client):
+    def test_posts_form_body_without_auth_headers(self, real_etsy_client):
         http = real_etsy_client._mock_http_session
         http.post.return_value = _make_mock_response(json_data={"success": False})
         real_etsy_client.keystring = "key:secret"
@@ -575,7 +575,7 @@ class TestRevokeToken:
                 "client_id": "key",
                 "token_type_hint": "refresh_token",
             },
-            headers={"Authorization": None},
+            headers={"Authorization": None, "x-api-key": None},
         )
 
     def test_expired_client_revokes_without_refreshing(self, real_etsy_client):

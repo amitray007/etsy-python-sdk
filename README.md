@@ -307,7 +307,10 @@ from etsy_python.v3.enums.OAuth import TokenTypeHint
 
 # Revoking either token also revokes the other token issued with it
 response = client.revoke_token(client.refresh_token, TokenTypeHint.REFRESH_TOKEN)
-print(response.message["success"])  # False if the token was unknown or already revoked
+
+# "success" is False if the token was unknown or already revoked
+revoked = isinstance(response.message, dict) and response.message.get("success", False)
+print(f"Token revoked: {revoked}")
 ```
 
 ## API Resources

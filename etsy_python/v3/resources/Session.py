@@ -107,8 +107,12 @@ class EtsyClient:
             data["token_type_hint"] = token_type_hint.value
         # Not sent through make_request: that would refresh an expired token
         # first and issue a new pair in place of the one being revoked.
+        # x-api-key is optional here, and Etsy rejects one that does not match
+        # client_id, which never includes the shared secret.
         response = self.session.post(
-            environment.revoke_url, data=data, headers={"Authorization": None}
+            environment.revoke_url,
+            data=data,
+            headers={"Authorization": None, "x-api-key": None},
         )
         return self._process_request(response)
 
