@@ -5,7 +5,7 @@ from requests import Session
 
 from etsy_python.v3.common.Request import NO_RESPONSE_CODES
 from etsy_python.v3.common.Env import environment
-from etsy_python.v3.common.Utils import generate_get_uri
+from etsy_python.v3.common.Utils import generate_get_uri, get_client_id
 from etsy_python.v3.resources.enums.Request import Method
 from etsy_python.v3.resources.Response import Response
 from etsy_python.v3.exceptions.RequestException import RequestException
@@ -107,7 +107,7 @@ class EtsyClient:
     def _get_refresh_json(keystring: str, refresh_token: str) -> dict:
         return {
             "grant_type": "refresh_token",
-            "client_id": keystring,
+            "client_id": get_client_id(keystring),
             "refresh_token": refresh_token,
         }
 

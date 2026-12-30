@@ -64,6 +64,15 @@ def warn_removed_legacy_param(operation_id: str) -> None:
     )
 
 
+def get_client_id(keystring: str) -> str:
+    """Return the OAuth ``client_id`` for an API key.
+
+    Etsy requires ``keystring:shared_secret`` in the ``x-api-key`` header, but
+    the ``client_id`` is the keystring alone.
+    """
+    return keystring.split(":", 1)[0]
+
+
 def join_ids(name: str, ids: Iterable[Any]) -> str:
     """Join a required list of IDs into Etsy's comma-separated query value.
 

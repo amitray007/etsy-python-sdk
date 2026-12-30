@@ -120,12 +120,14 @@ The SDK requires:
 
 ### 1. Authentication Setup
 
+Etsy requires both your keystring and your shared secret. Copy them from [Your Apps](https://www.etsy.com/developers/your-apps) and pass them as `keystring:shared_secret`.
+
 ```python
 from etsy_python.v3.auth.OAuth import EtsyOAuth
 
 # Initialize OAuth client
 oauth = EtsyOAuth(
-    keystring="your_api_key",
+    keystring="your_keystring:your_shared_secret",
     redirect_uri="http://localhost:8000/callback",
     scopes=["listings_r", "listings_w", "shops_r", "shops_w"]
 )
@@ -149,7 +151,7 @@ from etsy_python.v3.resources.Session import EtsyClient
 
 # Create client with tokens
 client = EtsyClient(
-    keystring="your_api_key",
+    keystring="your_keystring:your_shared_secret",
     access_token=token_data["access_token"],
     refresh_token=token_data["refresh_token"],
     expiry=datetime.now(tz=timezone.utc) + timedelta(seconds=token_data["expires_in"])
@@ -288,7 +290,7 @@ def save_tokens_to_database(access_token, refresh_token, expiry):
 
 # Initialize client with token sync callback
 client = EtsyClient(
-    keystring="your_api_key",
+    keystring="your_keystring:your_shared_secret",
     access_token=access_token,
     refresh_token=refresh_token,
     expiry=expiry,

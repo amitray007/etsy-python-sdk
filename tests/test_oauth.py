@@ -34,13 +34,13 @@ class TestInit:
         assert oauth.code_verifier
         assert isinstance(oauth.code_verifier, str)
 
-    def test_supplied_code_verifier_blanks_internal_verifier(self, patched_session):
-        # Existing behavior: supplying a code_verifier sets the attribute to ""
-        # (the SDK only auto-generates a verifier when none is supplied).
+    def test_supplied_code_verifier_is_used(self, patched_session):
         oauth = EtsyOAuth(
             MOCK_KEYSTRING, MOCK_REDIRECT_URI, code_verifier="caller-supplied"
         )
-        assert oauth.code_verifier == ""
+        assert oauth.code_verifier == "caller-supplied"
+        # base64url(sha256("caller-supplied")), computed with openssl
+        assert oauth.code_challenge == "yQ5fDPBcfrQAaEgbQ8kaCId6VNui415y7AcNYlb_QZw"
 
     def test_auto_generates_state_when_not_supplied(self, patched_session):
         oauth = EtsyOAuth(MOCK_KEYSTRING, MOCK_REDIRECT_URI)
@@ -57,6 +57,15 @@ class TestInit:
         mock_cls.assert_called_once_with(
             MOCK_KEYSTRING, redirect_uri=MOCK_REDIRECT_URI, scope=MOCK_SCOPES
         )
+
+    def test_shared_secret_is_not_part_of_client_id(self, patched_session):
+        mock_cls, mock_session = patched_session
+        oauth = EtsyOAuth(f"{MOCK_KEYSTRING}:secret", MOCK_REDIRECT_URI)
+        oauth.get_access_token()
+
+        assert mock_cls.call_args[0] == (MOCK_KEYSTRING,)
+        headers = mock_session.fetch_token.call_args[1]["headers"]
+        assert headers["x-api-key"] == f"{MOCK_KEYSTRING}:secret"
 
     def test_auth_code_and_token_start_none(self, patched_session):
         oauth = EtsyOAuth(MOCK_KEYSTRING, MOCK_REDIRECT_URI)

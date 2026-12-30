@@ -541,6 +541,23 @@ class TestTokenRefresh:
         assert exc_info.value.code == 401
 
 
+class TestClientId:
+    def test_shared_secret_only_goes_in_the_header(self):
+        client = EtsyClient(
+            keystring="key:secret",
+            access_token=MOCK_ACCESS_TOKEN,
+            refresh_token=MOCK_REFRESH_TOKEN,
+            expiry=datetime.now(tz=timezone.utc) + timedelta(hours=1),
+        )
+        refreshed = _make_mock_response(
+            json_data={"access_token": "1.a", "refresh_token": "1.r", "expires_in": 3600}
+        )
+        with patch.object(client.session, "post", return_value=refreshed) as post:
+            client.update_token()
+        assert post.call_args[1]["json"]["client_id"] == "key"
+        assert client.session.headers["x-api-key"] == "key:secret"
+
+
 class TestNoContentResponse:
     def test_204_returns_ok_message(self, real_etsy_client):
         mock_resp = _make_mock_response(204)
