@@ -578,6 +578,26 @@ class TestRevokeToken:
             headers={"Authorization": None, "x-api-key": None},
         )
 
+    def test_auth_headers_are_absent_from_the_sent_request(self):
+        client = EtsyClient(
+            keystring="key:secret",
+            access_token=MOCK_ACCESS_TOKEN,
+            refresh_token=MOCK_REFRESH_TOKEN,
+            expiry=datetime.now(tz=timezone.utc) + timedelta(hours=1),
+        )
+        revoked = _make_mock_response(json_data={"success": True})
+        with patch.object(client.session, "send", return_value=revoked) as send:
+            client.revoke_token("tok", TokenTypeHint.ACCESS_TOKEN)
+
+        request = send.call_args[0][0]
+        assert "Authorization" not in request.headers
+        assert "x-api-key" not in request.headers
+        assert request.headers["Content-Type"] == "application/x-www-form-urlencoded"
+        assert request.body == "token=tok&client_id=key&token_type_hint=access_token"
+        # Only the revoke call drops them; later requests still need both.
+        assert client.session.headers["x-api-key"] == "key:secret"
+        assert client.session.headers["Authorization"] == f"Bearer {MOCK_ACCESS_TOKEN}"
+
     def test_expired_client_revokes_without_refreshing(self, real_etsy_client):
         http = real_etsy_client._mock_http_session
         http.post.return_value = _make_mock_response(json_data={"success": True})

@@ -42,6 +42,10 @@ class TestInit:
         # base64url(sha256("caller-supplied")), computed with openssl
         assert oauth.code_challenge == "yQ5fDPBcfrQAaEgbQ8kaCId6VNui415y7AcNYlb_QZw"
 
+    def test_empty_code_verifier_is_replaced(self, patched_session):
+        oauth = EtsyOAuth(MOCK_KEYSTRING, MOCK_REDIRECT_URI, code_verifier="")
+        assert len(oauth.code_verifier) >= 43  # RFC 7636 minimum
+
     def test_auto_generates_state_when_not_supplied(self, patched_session):
         oauth = EtsyOAuth(MOCK_KEYSTRING, MOCK_REDIRECT_URI)
         assert oauth.state
