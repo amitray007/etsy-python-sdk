@@ -53,14 +53,8 @@ jobs:
             fi
           fi
 
-      - name: Ensure baseline exists
-        run: |
-          if [ ! -f specs/baseline.json ]; then
-            cp specs/latest.json specs/baseline.json
-          fi
-
       - name: Run SDK audit
-        run: python scripts/audit_sdk.py
+        run: python scripts/audit_sdk.py --spec specs/latest.json
 
       - name: Generate PR comment
         run: python scripts/format_pr_comment.py > comment.md
