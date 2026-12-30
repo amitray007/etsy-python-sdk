@@ -89,7 +89,8 @@ jobs:
           if [ -f "$DIFF_FILE" ]; then
             # Count sections that have content (not just "No ... endpoints/changes")
             if ! grep -q "No new endpoints" "$DIFF_FILE"; then
-              NEW_ENDPOINTS=$(grep -c '^\- \*\*' "$DIFF_FILE" 2>/dev/null || echo 0)
+              # Other sections (schemas, scopes, deprecations) use the same bullets.
+              NEW_ENDPOINTS=$(sed -n '/^## New Endpoints/,/^## Removed Endpoints/p' "$DIFF_FILE" | grep -c '^- \*\*' || true)
             fi
             if ! grep -q "No removed endpoints" "$DIFF_FILE"; then
               REMOVED_ENDPOINTS=1
