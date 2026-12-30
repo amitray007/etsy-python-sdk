@@ -6,6 +6,7 @@ from typing import List, Optional, Tuple
 from requests_oauthlib import OAuth2Session
 
 from etsy_python.v3.common.Env import environment
+from etsy_python.v3.common.Utils import get_client_id
 
 
 class EtsyOAuth:
@@ -20,10 +21,10 @@ class EtsyOAuth:
         self.keystring = keystring
         self.redirect_url = redirect_uri
         self.scopes = scopes
-        self.code_verifier = token_urlsafe(32) if not code_verifier else ""
+        self.code_verifier = code_verifier or token_urlsafe(32)
         self.code_challenge = EtsyOAuth._generate_challenge(self.code_verifier)
         self.oauth = OAuth2Session(
-            keystring, redirect_uri=self.redirect_url, scope=scopes
+            get_client_id(keystring), redirect_uri=self.redirect_url, scope=scopes
         )
         self.state = token_urlsafe(16) if state is None else state
         self.auth_code: Optional[str] = None

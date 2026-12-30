@@ -1,0 +1,6 @@
+from enum import Enum
+
+
+class TokenTypeHint(Enum):
+    ACCESS_TOKEN = "access_token"
+    REFRESH_TOKEN = "refresh_token"

@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Union
 
 from requests import Session
 
 from etsy_python.v3.common.Request import NO_RESPONSE_CODES
 from etsy_python.v3.common.Env import environment
-from etsy_python.v3.common.Utils import generate_get_uri
+from etsy_python.v3.common.Utils import generate_get_uri, get_client_id
+from etsy_python.v3.enums.OAuth import TokenTypeHint
 from etsy_python.v3.resources.enums.Request import Method
 from etsy_python.v3.resources.Response import Response
 from etsy_python.v3.exceptions.RequestException import RequestException
@@ -89,6 +90,32 @@ class EtsyClient:
             self.sync_refresh(*updated_tuple)
         return updated_tuple
 
+    def revoke_token(
+        self, token: str, token_type_hint: Optional[TokenTypeHint] = None
+    ) -> Union[Response, RequestException]:
+        """Revoke an access or refresh token, and the other token issued with it.
+
+        Etsy answers 200 even when nothing was revoked: check ``success`` in the
+        response message. A hint that names the wrong type for the token also
+        prevents the revocation. After this client's own tokens are revoked, its
+        later requests fail until the user authorizes the app again.
+        """
+        if not token:
+            raise ValueError("token must not be empty")
+        data = {"token": token, "client_id": get_client_id(self.keystring)}
+        if token_type_hint is not None:
+            data["token_type_hint"] = token_type_hint.value
+        # Not sent through make_request: that would refresh an expired token
+        # first and issue a new pair in place of the one being revoked.
+        # x-api-key is optional here, and Etsy rejects one that does not match
+        # client_id, which never includes the shared secret.
+        response = self.session.post(
+            environment.revoke_url,
+            data=data,
+            headers={"Authorization": None, "x-api-key": None},
+        )
+        return self._process_request(response)
+
     def _get_resource_headers(self, keystring: str, access_token: str) -> dict:
         return {
             **self._prepare_authorization_token(access_token),
@@ -107,7 +134,7 @@ class EtsyClient:
     def _get_refresh_json(keystring: str, refresh_token: str) -> dict:
         return {
             "grant_type": "refresh_token",
-            "client_id": keystring,
+            "client_id": get_client_id(keystring),
             "refresh_token": refresh_token,
         }
 

@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from etsy_python.v3.common.Env import environment
+from etsy_python.v3.enums.OAuth import TokenTypeHint
 from etsy_python.v3.exceptions.RequestException import RequestException
 from etsy_python.v3.models.FileRequest import FileRequest
 from etsy_python.v3.models.Request import Request
@@ -539,6 +540,86 @@ class TestTokenRefresh:
         with pytest.raises(RequestException) as exc_info:
             real_etsy_client.make_request("/shops/123")
         assert exc_info.value.code == 401
+
+
+class TestClientId:
+    def test_shared_secret_only_goes_in_the_header(self):
+        client = EtsyClient(
+            keystring="key:secret",
+            access_token=MOCK_ACCESS_TOKEN,
+            refresh_token=MOCK_REFRESH_TOKEN,
+            expiry=datetime.now(tz=timezone.utc) + timedelta(hours=1),
+        )
+        refreshed = _make_mock_response(
+            json_data={"access_token": "1.a", "refresh_token": "1.r", "expires_in": 3600}
+        )
+        with patch.object(client.session, "post", return_value=refreshed) as post:
+            client.update_token()
+        assert post.call_args[1]["json"]["client_id"] == "key"
+        assert client.session.headers["x-api-key"] == "key:secret"
+
+
+class TestRevokeToken:
+    def test_posts_form_body_without_auth_headers(self, real_etsy_client):
+        http = real_etsy_client._mock_http_session
+        http.post.return_value = _make_mock_response(json_data={"success": False})
+        real_etsy_client.keystring = "key:secret"
+
+        result = real_etsy_client.revoke_token("tok", TokenTypeHint.REFRESH_TOKEN)
+
+        assert result.message == {"success": False}
+        http.post.assert_called_once_with(
+            "https://openapi.etsy.com/v3/public/oauth/revoke",
+            data={
+                "token": "tok",
+                "client_id": "key",
+                "token_type_hint": "refresh_token",
+            },
+            headers={"Authorization": None, "x-api-key": None},
+        )
+
+    def test_auth_headers_are_absent_from_the_sent_request(self):
+        client = EtsyClient(
+            keystring="key:secret",
+            access_token=MOCK_ACCESS_TOKEN,
+            refresh_token=MOCK_REFRESH_TOKEN,
+            expiry=datetime.now(tz=timezone.utc) + timedelta(hours=1),
+        )
+        revoked = _make_mock_response(json_data={"success": True})
+        with patch.object(client.session, "send", return_value=revoked) as send:
+            client.revoke_token("tok", TokenTypeHint.ACCESS_TOKEN)
+
+        request = send.call_args[0][0]
+        assert "Authorization" not in request.headers
+        assert "x-api-key" not in request.headers
+        assert request.headers["Content-Type"] == "application/x-www-form-urlencoded"
+        assert request.body == "token=tok&client_id=key&token_type_hint=access_token"
+        # Only the revoke call drops them; later requests still need both.
+        assert client.session.headers["x-api-key"] == "key:secret"
+        assert client.session.headers["Authorization"] == f"Bearer {MOCK_ACCESS_TOKEN}"
+
+    def test_expired_client_revokes_without_refreshing(self, real_etsy_client):
+        http = real_etsy_client._mock_http_session
+        http.post.return_value = _make_mock_response(json_data={"success": True})
+        real_etsy_client.expiry = datetime.now(tz=timezone.utc) - timedelta(hours=1)
+
+        real_etsy_client.revoke_token("tok")
+
+        http.post.assert_called_once()
+        assert "token_type_hint" not in http.post.call_args[1]["data"]
+
+    def test_error_raises_request_exception(self, real_etsy_client):
+        http = real_etsy_client._mock_http_session
+        http.post.return_value = _make_mock_response(
+            status_code=401, json_data={"error": "invalid_client"}
+        )
+        with pytest.raises(RequestException):
+            real_etsy_client.revoke_token("tok")
+
+    def test_empty_token_is_rejected_before_the_request(self, real_etsy_client):
+        with pytest.raises(ValueError):
+            real_etsy_client.revoke_token("")
+        real_etsy_client._mock_http_session.post.assert_not_called()
 
 
 class TestNoContentResponse:
