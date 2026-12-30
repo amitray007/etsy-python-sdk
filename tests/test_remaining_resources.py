@@ -23,6 +23,7 @@ from etsy_python.v3.models.ShopReturnPolicy import (
 )
 from etsy_python.v3.enums.HolidayPreferences import US_HOLIDAYS
 from etsy_python.v3.enums.ListingInventory import MaxVariationsSupported
+from etsy_python.v3.enums.OAuth import TokenTypeHint
 from etsy_python.v3.models.HolidayPreferences import UpdateHolidayPreferencesRequest
 from etsy_python.v3.resources.HolidayPreferences import HolidayPreferencesResource
 from etsy_python.v3.resources.ListingFile import ListingFileResource
@@ -593,6 +594,15 @@ class TestMiscellaneousResource:
         resource.token_scopes(payload)
         mock_session.make_request.assert_called_once_with(
             "/scopes", method=Method.POST, payload=payload
+        )
+
+    def test_revoke_token(self, mock_session):
+        mock_session.revoke_token.return_value = Response(200, {"success": True})
+        resource = MiscellaneousResource(session=mock_session)
+        result = resource.revoke_token("tok", TokenTypeHint.ACCESS_TOKEN)
+        assert result.message == {"success": True}
+        mock_session.revoke_token.assert_called_once_with(
+            "tok", TokenTypeHint.ACCESS_TOKEN
         )
 
 

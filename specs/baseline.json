@@ -179,6 +179,94 @@
     }
   ],
   "paths": {
+    "/v3/public/oauth/revoke": {
+      "post": {
+        "operationId": "revokeToken",
+        "description": "<div class=\"wt-display-flex-xs wt-align-items-center wt-mt-xs-2 wt-mb-xs-3\"><span class=\"wt-badge wt-badge--notificationPrimary wt-bg-slime-tint wt-mr-xs-2\">General Release</span><a class=\"wt-text-link\" href=\"https://github.com/etsy/open-api/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">Report bug</a></div><div class=\"wt-display-flex-xs wt-align-items-center wt-mt-xs-2 wt-mb-xs-3\"><p class=\"wt-text-body-01 banner-text\">This endpoint is ready for production use.</p></div>\n\nRevokes an access token or refresh token, as defined in RFC 7009. Revoking either token also revokes the other token issued with it. The shared secret of the API key is not required. A 200 response is returned whether or not a token was revoked.",
+        "tags": [
+          "Other"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "Required. The access token or refresh token to revoke. Revoking either token also revokes the other token issued with it.",
+                    "nullable": true
+                  },
+                  "token_type_hint": {
+                    "type": "string",
+                    "description": "A hint about the type of the token: `access_token` or `refresh_token`. If omitted or unrecognized, both token types are searched. If it names the wrong type for the token, the token is not revoked.",
+                    "nullable": true
+                  },
+                  "client_id": {
+                    "type": "string",
+                    "description": "Required. The API key (keystring) of the application the token was issued to. Must match the `x-api-key` header if one is sent.",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request was processed. `success` is true if a token was revoked. It is false if the token is unknown, already revoked or expired, was issued to a different client, or does not match a recognized `token_type_hint`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api_Resource_Public_OAuth_Revoke"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A required parameter (`token` or `client_id`) is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api_Resource_Public_OAuth_AccessTokenRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`client_id` does not match the API key sent in the `x-api-key` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api_Resource_Public_OAuth_AccessTokenRequestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key sent in the `x-api-key` header is not found or not active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server encountered an internal error. See the error message for details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/application/buyer-taxonomy/nodes": {
       "get": {
         "operationId": "getBuyerTaxonomyNodes",
@@ -13134,6 +13222,52 @@
           }
         }
       },
+      "Api_Resource_Public_OAuth_Revoke": {
+        "type": "object",
+        "x-resource-id": "Api_Resource_Public_OAuth_Revoke",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Api_Resource_Public_OAuth_AccessTokenRequestError": {
+        "type": "object",
+        "x-resource-id": "Api_Resource_Public_OAuth_AccessTokenRequestError",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "invalid_client",
+              "invalid_grant",
+              "unauthorized_client",
+              "unsupported_grant_type",
+              "invalid_scope"
+            ]
+          },
+          "error_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "error_uri": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ErrorSchema": {
+        "type": "object",
+        "x-resource-id": "ErrorSchema",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
       "BuyerTaxonomyNodes": {
         "type": "object",
         "x-resource-id": "BuyerTaxonomyNodes",
@@ -13208,18 +13342,6 @@
               "format": "int64",
               "minimum": 1
             }
-          }
-        }
-      },
-      "ErrorSchema": {
-        "type": "object",
-        "x-resource-id": "ErrorSchema",
-        "required": [
-          "error"
-        ],
-        "properties": {
-          "error": {
-            "type": "string"
           }
         }
       },

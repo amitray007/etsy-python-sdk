@@ -300,6 +300,16 @@ client = EtsyClient(
 # Tokens will be automatically refreshed and saved when expired
 ```
 
+### Revoking Tokens
+
+```python
+from etsy_python.v3.enums.OAuth import TokenTypeHint
+
+# Revoking either token also revokes the other token issued with it
+response = client.revoke_token(client.refresh_token, TokenTypeHint.REFRESH_TOKEN)
+print(response.message["success"])  # False if the token was unknown or already revoked
+```
+
 ## API Resources
 
 The SDK provides comprehensive coverage of Etsy API v3 resources:

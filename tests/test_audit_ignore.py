@@ -695,21 +695,22 @@ class TestShippedIgnoreFile:
     def test_shipped_param_drift_ignores_are_value_scoped(self):
         # Every param_drift suppression must name its values explicitly, never
         # "*", so future drift on those operations surfaces: the 21 `legacy`
-        # entries (8 from 2026-07, 13 from 2026-12) plus uploadListingVideo's
-        # is_multi_video.
+        # entries (8 from 2026-07, 13 from 2026-12), uploadListingVideo's
+        # is_multi_video, and the revokeToken body fields.
         path = SCRIPTS_DIR.parent / "specs" / "audit-ignore.json"
         entries = [
             ig
             for ig in audit_sdk.load_ignores(path)
             if ig["type"] == "param_drift"
         ]
-        assert len(entries) == 22
+        assert len(entries) == 23
+        expected = {
+            "uploadListingVideo": ["is_multi_video"],
+            "revokeToken": ["token", "token_type_hint"],
+        }
         for ig in entries:
             assert ig["direction"] == "extra"
-            expected = (
-                ["is_multi_video"] if ig["key"] == "uploadListingVideo" else ["legacy"]
-            )
-            assert ig["values"] == expected
+            assert ig["values"] == expected.get(ig["key"], ["legacy"])
 
     def test_shipped_2026_10_removal_ignores_are_pinned(self):
         # Etsy removed is_multi_video from uploadListingVideo and the
@@ -745,7 +746,9 @@ class TestShippedIgnoreFile:
         # suppressed by value - never "*".
         path = SCRIPTS_DIR.parent / "specs" / "audit-ignore.json"
         entries = [
-            ig for ig in audit_sdk.load_ignores(path) if ig["type"] == "body_drift"
+            ig
+            for ig in audit_sdk.load_ignores(path)
+            if ig["type"] == "body_drift" and ig["key"] != "revokeToken"
         ]
         assert {ig["key"] for ig in entries} == {"createDraftListing", "updateListing"}
         personalization = {
@@ -761,6 +764,17 @@ class TestShippedIgnoreFile:
         for ig in entries:
             assert ig["direction"] == "extra"
             assert set(ig["values"]) == expected[ig["key"]]
+
+    def test_shipped_revoke_token_body_ignore_is_pinned(self):
+        # EtsyClient.revoke_token fills client_id itself, so only that field is
+        # suppressed.
+        path = SCRIPTS_DIR.parent / "specs" / "audit-ignore.json"
+        entries = [
+            (ig["direction"], ig["values"])
+            for ig in audit_sdk.load_ignores(path)
+            if (ig["type"], ig["key"]) == ("body_drift", "revokeToken")
+        ]
+        assert entries == [("missing", ["client_id"])]
 
 
 # --------------------------------------------------------------------------- #

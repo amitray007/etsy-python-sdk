@@ -9,6 +9,7 @@ class BaseEnvironment(object):
 
 class Production(BaseEnvironment):
     token_url = f"{BaseEnvironment.base_token_url}/v3/public/oauth/token"
+    revoke_url = f"{BaseEnvironment.base_request_url}/v3/public/oauth/revoke"
     request_url = f"{BaseEnvironment.base_request_url}/v3/application"
 
 
